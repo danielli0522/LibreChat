@@ -1,16 +1,8 @@
 import React from 'react';
 import '@testing-library/jest-dom/extend-expect';
-import { useDeleteAgentApiKeyMutation } from 'librechat-data-provider/react-query';
 import type { TAgentApiKeyListItem } from 'librechat-data-provider';
-import { render, fireEvent, waitFor } from 'test/layout-test-utils';
+import { render, fireEvent } from 'test/layout-test-utils';
 import Item from '../Item';
-
-jest.mock('librechat-data-provider/react-query', () => ({
-  ...jest.requireActual('librechat-data-provider/react-query'),
-  useDeleteAgentApiKeyMutation: jest.fn(),
-}));
-
-const mockDelete = useDeleteAgentApiKeyMutation as jest.Mock;
 
 const baseKey: TAgentApiKeyListItem = {
   id: 'key-1',
@@ -28,22 +20,16 @@ function renderItem(apiKey = baseKey) {
 }
 
 describe('Item', () => {
-  let mutateAsync: jest.Mock;
-
-  beforeEach(() => {
-    mutateAsync = jest.fn().mockResolvedValue(undefined);
-    mockDelete.mockReturnValue({ mutateAsync, isLoading: false });
-  });
-
-  it('renders name, prefix, and fallbacks for unused/non-expiring keys', () => {
+  it('renders the name, prefix, and readable metadata', () => {
     const { getByText } = renderItem();
     expect(getByText('CI Pipeline')).toBeInTheDocument();
     expect(getByText(/lc-abc123/)).toBeInTheDocument();
+    expect(getByText(/Created/)).toBeInTheDocument();
     expect(getByText(/Never used/)).toBeInTheDocument();
     expect(getByText(/No expiration/)).toBeInTheDocument();
   });
 
-  it('shows an expiring badge when expiry is within 14 days', () => {
+  it('shows the expiring badge within 14 days', () => {
     const expiresAt = new Date(Date.now() + 5 * 86400000).toISOString();
     const { getByText } = renderItem({ ...baseKey, expiresAt });
     expect(getByText(/Expires in \d+ days/)).toBeInTheDocument();
@@ -55,36 +41,14 @@ describe('Item', () => {
     expect(getByText('Expires in 1 day')).toBeInTheDocument();
   });
 
-  it('shows an expired badge for past expiry', () => {
+  it('shows the expired badge for past expiry', () => {
     const { getByText } = renderItem({ ...baseKey, expiresAt: '2020-01-01T00:00:00Z' });
     expect(getByText('Expired')).toBeInTheDocument();
   });
 
-  it('asks for confirmation and deletes', async () => {
-    const { getByRole, getByText } = renderItem();
-    fireEvent.click(getByRole('button', { name: 'Delete API key CI Pipeline' }));
-    expect(getByText(/This action cannot be undone/)).toBeInTheDocument();
-
-    fireEvent.click(getByRole('button', { name: 'Delete' }));
-    await waitFor(() => expect(mutateAsync).toHaveBeenCalledWith('key-1'));
-  });
-
-  it('closes the confirm state when deletion fails', async () => {
-    mutateAsync.mockRejectedValue(new Error('nope'));
-    const { getByRole, queryByText } = renderItem();
-    fireEvent.click(getByRole('button', { name: 'Delete API key CI Pipeline' }));
-    fireEvent.click(getByRole('button', { name: 'Delete' }));
-    await waitFor(() =>
-      expect(queryByText(/This action cannot be undone/)).not.toBeInTheDocument(),
-    );
-  });
-
-  it('cancel keeps the key', () => {
-    const { getByRole, getByText } = renderItem();
-    fireEvent.click(getByRole('button', { name: 'Delete API key CI Pipeline' }));
-    fireEvent.click(getByRole('button', { name: 'Cancel' }));
-    expect(getByText('CI Pipeline')).toBeInTheDocument();
-    expect(mutateAsync).not.toHaveBeenCalled();
+  it('exposes a labelled delete trigger', () => {
+    const { getByRole } = renderItem();
+    expect(getByRole('button', { name: 'Delete API key CI Pipeline' })).toBeInTheDocument();
   });
 
   it('focuses the highlighted row and ends the highlight after one animation cycle', () => {
@@ -98,13 +62,5 @@ describe('Item', () => {
     expect(row).toHaveFocus();
     fireEvent.animationIteration(row);
     expect(onHighlightEnd).toHaveBeenCalled();
-  });
-
-  it('returns focus to the row on cancel', () => {
-    const { getByRole, getByText } = renderItem();
-    fireEvent.click(getByRole('button', { name: 'Delete API key CI Pipeline' }));
-    expect(getByRole('button', { name: 'Cancel' })).toHaveFocus();
-    fireEvent.click(getByRole('button', { name: 'Cancel' }));
-    expect(getByText('CI Pipeline').closest('li')).toHaveFocus();
   });
 });

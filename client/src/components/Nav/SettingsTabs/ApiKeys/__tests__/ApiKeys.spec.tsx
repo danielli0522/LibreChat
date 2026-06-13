@@ -43,9 +43,9 @@ describe('ApiKeys', () => {
     mockDelete.mockReturnValue({ mutateAsync: jest.fn(), isLoading: false });
   });
 
-  it('renders the intro and empty state without opening a dialog', () => {
+  it('renders the empty state without opening a dialog', () => {
     const { getByText, queryByRole } = render(<ApiKeys />);
-    expect(getByText(/Create keys to call your agents/)).toBeInTheDocument();
+    expect(getByText('Connect your agents to external apps')).toBeInTheDocument();
     expect(queryByRole('heading', { name: 'Create API Key' })).not.toBeInTheDocument();
   });
 
@@ -63,7 +63,7 @@ describe('ApiKeys', () => {
   });
 
   it('walks through create -> reveal -> close', async () => {
-    const { getAllByRole, getByRole, getByLabelText, queryByRole } = render(<ApiKeys />);
+    const { getAllByRole, getByRole, getByLabelText, getByText, queryByRole } = render(<ApiKeys />);
     fireEvent.click(getAllByRole('button', { name: 'Create API Key' })[0]);
 
     fireEvent.change(getByLabelText('Key Name'), { target: { value: 'CI key' } });
@@ -72,7 +72,7 @@ describe('ApiKeys', () => {
     await waitFor(() =>
       expect(getByRole('heading', { name: 'API key created successfully' })).toBeInTheDocument(),
     );
-    expect(getByLabelText('Your API Key')).toBeInTheDocument();
+    expect(getByText('lc-secret-full-key')).toBeInTheDocument();
 
     fireEvent.click(getByRole('button', { name: 'Done' }));
     await waitFor(() =>

@@ -13,11 +13,9 @@ const createdKey = {
 
 describe('Reveal', () => {
   it('shows the one-time warning and the key value', () => {
-    const { getByText, getByLabelText } = render(
-      <Reveal createdKey={createdKey} onDone={jest.fn()} />,
-    );
+    const { getByText } = render(<Reveal createdKey={createdKey} onDone={jest.fn()} />);
     expect(getByText(/You won't be able to see it again/)).toBeInTheDocument();
-    expect(getByLabelText('Your API Key')).toHaveValue('lc-secret-full-key');
+    expect(getByText('lc-secret-full-key')).toBeInTheDocument();
   });
 
   it('calls onDone', () => {
@@ -27,8 +25,14 @@ describe('Reveal', () => {
     expect(onDone).toHaveBeenCalled();
   });
 
-  it('focuses the key field on mount', () => {
-    const { getByLabelText } = render(<Reveal createdKey={createdKey} onDone={jest.fn()} />);
-    expect(getByLabelText('Your API Key')).toHaveFocus();
+  it('focuses the copy button on mount', () => {
+    const { getByRole } = render(<Reveal createdKey={createdKey} onDone={jest.fn()} />);
+    expect(getByRole('button', { name: 'Copy' })).toHaveFocus();
+  });
+
+  it('marks the key as copied after clicking copy', () => {
+    const { getByRole } = render(<Reveal createdKey={createdKey} onDone={jest.fn()} />);
+    fireEvent.click(getByRole('button', { name: 'Copy' }));
+    expect(getByRole('button', { name: /Copied/ })).toBeInTheDocument();
   });
 });

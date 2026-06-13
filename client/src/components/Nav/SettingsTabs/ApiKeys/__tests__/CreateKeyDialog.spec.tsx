@@ -37,7 +37,7 @@ describe('CreateKeyDialog', () => {
   it('creates a key, reveals it, and reports the id on close', async () => {
     const onOpenChange = jest.fn();
     const onCreated = jest.fn();
-    const { getByRole, getByLabelText } = render(
+    const { getByRole, getByLabelText, getByText } = render(
       <CreateKeyDialog open onOpenChange={onOpenChange} onCreated={onCreated} />,
     );
 
@@ -49,7 +49,7 @@ describe('CreateKeyDialog', () => {
     await waitFor(() =>
       expect(getByRole('heading', { name: 'API key created successfully' })).toBeInTheDocument(),
     );
-    expect(getByLabelText('Your API Key')).toHaveValue('lc-secret-full-key');
+    expect(getByText('lc-secret-full-key')).toBeInTheDocument();
 
     fireEvent.click(getByRole('button', { name: 'Done' }));
     expect(onCreated).toHaveBeenCalledWith('new-1');

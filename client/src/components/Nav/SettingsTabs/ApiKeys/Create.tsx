@@ -78,7 +78,8 @@ export default function Create({ onCreated, onCancel }: CreateProps) {
           value={expiry}
           onChange={setExpiry}
           portal={false}
-          className="w-full"
+          className="w-full max-w-full"
+          sizeClasses="w-full min-w-[16rem]"
           aria-labelledby="api-key-expiry-label"
           options={EXPIRY_OPTIONS.map(({ value, labelKey }) => ({
             value,
