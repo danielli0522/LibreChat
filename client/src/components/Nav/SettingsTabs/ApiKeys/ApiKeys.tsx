@@ -3,7 +3,6 @@ import { Plus } from 'lucide-react';
 import { Button } from '@librechat/client';
 import CreateKeyDialog from './CreateKeyDialog';
 import { useLocalize } from '~/hooks';
-import Usage from './Usage';
 import Admin from './Admin';
 import List from './List';
 
@@ -29,7 +28,6 @@ export default function ApiKeys() {
         highlightId={highlightId}
         onHighlightEnd={() => setHighlightId(null)}
       />
-      <Usage />
       <CreateKeyDialog open={createOpen} onOpenChange={setCreateOpen} onCreated={setHighlightId} />
     </div>
   );

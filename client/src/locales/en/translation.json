@@ -783,7 +783,6 @@
   "com_ui_api_keys_empty_title": "Connect your agents to external apps",
   "com_ui_api_keys_intro": "Create keys to call your agents from external apps through the OpenAI-compatible API.",
   "com_ui_api_keys_load_error": "Failed to load API keys",
-  "com_ui_api_keys_usage": "How to use",
   "com_ui_archive": "Archive",
   "com_ui_archive_delete_error": "Failed to delete archived conversation",
   "com_ui_archive_error": "Failed to archive conversation",
