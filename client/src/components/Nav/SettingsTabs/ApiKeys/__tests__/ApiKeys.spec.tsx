@@ -33,6 +33,7 @@ describe('ApiKeys', () => {
       data: { keys: [] },
       isLoading: false,
       isError: false,
+      isFetching: false,
       refetch: jest.fn(),
     });
     mockCreate.mockReturnValue({
@@ -42,13 +43,28 @@ describe('ApiKeys', () => {
     mockDelete.mockReturnValue({ mutateAsync: jest.fn(), isLoading: false });
   });
 
-  it('walks through list -> create -> reveal -> list', async () => {
-    const { getByText, getAllByRole, getByRole, getByLabelText, queryByRole } = render(<ApiKeys />);
-
+  it('renders the intro and empty state without opening a dialog', () => {
+    const { getByText, queryByRole } = render(<ApiKeys />);
     expect(getByText(/Create keys to call your agents/)).toBeInTheDocument();
+    expect(queryByRole('heading', { name: 'Create API Key' })).not.toBeInTheDocument();
+  });
 
+  it('opens the create dialog from the header button', () => {
+    const { getAllByRole, getByRole } = render(<ApiKeys />);
     fireEvent.click(getAllByRole('button', { name: 'Create API Key' })[0]);
     expect(getByRole('heading', { name: 'Create API Key' })).toBeInTheDocument();
+  });
+
+  it('opens the create dialog from the empty-state CTA', () => {
+    const { getAllByRole, getByRole } = render(<ApiKeys />);
+    const buttons = getAllByRole('button', { name: 'Create API Key' });
+    fireEvent.click(buttons[buttons.length - 1]);
+    expect(getByRole('heading', { name: 'Create API Key' })).toBeInTheDocument();
+  });
+
+  it('walks through create -> reveal -> close', async () => {
+    const { getAllByRole, getByRole, getByLabelText, queryByRole } = render(<ApiKeys />);
+    fireEvent.click(getAllByRole('button', { name: 'Create API Key' })[0]);
 
     fireEvent.change(getByLabelText('Key Name'), { target: { value: 'CI key' } });
     fireEvent.click(getByRole('button', { name: 'Create' }));
@@ -59,51 +75,19 @@ describe('ApiKeys', () => {
     expect(getByLabelText('Your API Key')).toBeInTheDocument();
 
     fireEvent.click(getByRole('button', { name: 'Done' }));
-    expect(getByText(/Create keys to call your agents/)).toBeInTheDocument();
-    expect(
-      queryByRole('heading', { name: 'API key created successfully' }),
-    ).not.toBeInTheDocument();
-  });
-
-  it('returns from create without saving', () => {
-    const { getAllByRole, getByRole, getByText } = render(<ApiKeys />);
-    fireEvent.click(getAllByRole('button', { name: 'Create API Key' })[0]);
-    fireEvent.click(getByRole('button', { name: 'Cancel' }));
-    expect(getByText(/Create keys to call your agents/)).toBeInTheDocument();
-  });
-
-  it('highlights and focuses the new key row after done', async () => {
-    const { getByRole, getByLabelText, getAllByRole, getByText } = render(<ApiKeys />);
-    fireEvent.click(getAllByRole('button', { name: 'Create API Key' })[0]);
-    fireEvent.change(getByLabelText('Key Name'), { target: { value: 'CI key' } });
-    fireEvent.click(getByRole('button', { name: 'Create' }));
     await waitFor(() =>
-      expect(getByRole('heading', { name: 'API key created successfully' })).toBeInTheDocument(),
+      expect(
+        queryByRole('heading', { name: 'API key created successfully' }),
+      ).not.toBeInTheDocument(),
     );
-
-    mockQuery.mockReturnValue({
-      data: {
-        keys: [
-          {
-            id: 'new-1',
-            name: 'CI key',
-            keyPrefix: 'lc-secret',
-            createdAt: '2026-06-13T00:00:00Z',
-          },
-        ],
-      },
-      isLoading: false,
-      isError: false,
-      refetch: jest.fn(),
-    });
-    fireEvent.click(getByRole('button', { name: 'Done' }));
-    expect(getByText('CI key').closest('li')).toHaveFocus();
   });
 
-  it('returns focus to the create button on cancel', () => {
+  it('closes the dialog on cancel without creating a key', () => {
+    const mutateAsync = jest.fn();
+    mockCreate.mockReturnValue({ mutateAsync, isLoading: false });
     const { getAllByRole, getByRole } = render(<ApiKeys />);
     fireEvent.click(getAllByRole('button', { name: 'Create API Key' })[0]);
     fireEvent.click(getByRole('button', { name: 'Cancel' }));
-    expect(getAllByRole('button', { name: 'Create API Key' })[0]).toHaveFocus();
+    expect(mutateAsync).not.toHaveBeenCalled();
   });
 });

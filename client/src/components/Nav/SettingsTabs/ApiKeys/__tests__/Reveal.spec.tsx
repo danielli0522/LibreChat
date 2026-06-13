@@ -27,8 +27,8 @@ describe('Reveal', () => {
     expect(onDone).toHaveBeenCalled();
   });
 
-  it('focuses the heading on mount', () => {
-    const { getByRole } = render(<Reveal createdKey={createdKey} onDone={jest.fn()} />);
-    expect(getByRole('heading', { name: 'API key created successfully' })).toHaveFocus();
+  it('focuses the key field on mount', () => {
+    const { getByLabelText } = render(<Reveal createdKey={createdKey} onDone={jest.fn()} />);
+    expect(getByLabelText('Your API Key')).toHaveFocus();
   });
 });

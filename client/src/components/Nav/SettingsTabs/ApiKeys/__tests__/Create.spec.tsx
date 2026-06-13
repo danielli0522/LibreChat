@@ -29,7 +29,7 @@ describe('Create', () => {
 
   it('shows inline validation and does not submit without a name', () => {
     const { getByRole, getByLabelText } = render(
-      <Create onBack={jest.fn()} onCreated={jest.fn()} />,
+      <Create onCreated={jest.fn()} onCancel={jest.fn()} />,
     );
     fireEvent.click(getByRole('button', { name: 'Create' }));
     expect(mutateAsync).not.toHaveBeenCalled();
@@ -40,7 +40,7 @@ describe('Create', () => {
   it('submits the trimmed name with the default 30-day expiration', async () => {
     const onCreated = jest.fn();
     const { getByRole, getByLabelText } = render(
-      <Create onBack={jest.fn()} onCreated={onCreated} />,
+      <Create onCreated={onCreated} onCancel={jest.fn()} />,
     );
 
     fireEvent.change(getByLabelText('Key Name'), { target: { value: '  CI key  ' } });
@@ -55,24 +55,18 @@ describe('Create', () => {
     expect(diffDays).toBeLessThanOrEqual(30.1);
   });
 
-  it('returns to the list from back and cancel', () => {
-    const onBack = jest.fn();
-    const { getByRole } = render(<Create onBack={onBack} onCreated={jest.fn()} />);
-    fireEvent.click(getByRole('button', { name: 'Agent API Keys' }));
+  it('calls onCancel from the cancel button', () => {
+    const onCancel = jest.fn();
+    const { getByRole } = render(<Create onCreated={jest.fn()} onCancel={onCancel} />);
     fireEvent.click(getByRole('button', { name: 'Cancel' }));
-    expect(onBack).toHaveBeenCalledTimes(2);
-  });
-
-  it('focuses the heading on mount', () => {
-    const { getByRole } = render(<Create onBack={jest.fn()} onCreated={jest.fn()} />);
-    expect(getByRole('heading', { name: 'Create API Key' })).toHaveFocus();
+    expect(onCancel).toHaveBeenCalledTimes(1);
   });
 
   it('does not call onCreated when creation fails', async () => {
     mutateAsync.mockRejectedValue(new Error('boom'));
     const onCreated = jest.fn();
     const { getByRole, getByLabelText } = render(
-      <Create onBack={jest.fn()} onCreated={onCreated} />,
+      <Create onCreated={onCreated} onCancel={jest.fn()} />,
     );
     fireEvent.change(getByLabelText('Key Name'), { target: { value: 'CI key' } });
     fireEvent.click(getByRole('button', { name: 'Create' }));
@@ -80,11 +74,10 @@ describe('Create', () => {
     expect(onCreated).not.toHaveBeenCalled();
   });
 
-  it('disables all actions while creating', () => {
+  it('disables actions while creating', () => {
     mockCreate.mockReturnValue({ mutateAsync, isLoading: true });
-    const { getByRole } = render(<Create onBack={jest.fn()} onCreated={jest.fn()} />);
+    const { getByRole } = render(<Create onCreated={jest.fn()} onCancel={jest.fn()} />);
     expect(getByRole('button', { name: 'Create' })).toBeDisabled();
     expect(getByRole('button', { name: 'Cancel' })).toBeDisabled();
-    expect(getByRole('button', { name: 'Agent API Keys' })).toBeDisabled();
   });
 });
