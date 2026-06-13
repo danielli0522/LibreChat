@@ -77,6 +77,8 @@ export default function Item({ apiKey, highlighted, onHighlightEnd }: ItemProps)
             size="sm"
             onClick={handleDelete}
             disabled={deleteMutation.isLoading}
+            aria-busy={deleteMutation.isLoading}
+            aria-label={localize('com_ui_delete')}
           >
             {deleteMutation.isLoading ? <Spinner className="h-4 w-4" /> : localize('com_ui_delete')}
           </Button>
