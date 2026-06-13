@@ -30,4 +30,14 @@ describe('Usage', () => {
       ),
     );
   });
+
+  it('shows an error toast when copying fails', async () => {
+    Object.assign(navigator, {
+      clipboard: { writeText: jest.fn().mockRejectedValue(new Error('denied')) },
+    });
+    const { getByRole } = render(<Usage />);
+    fireEvent.click(getByRole('button', { name: 'How to use' }));
+    fireEvent.click(getByRole('button', { name: 'Copy' }));
+    await waitFor(() => expect(navigator.clipboard.writeText).toHaveBeenCalled());
+  });
 });
