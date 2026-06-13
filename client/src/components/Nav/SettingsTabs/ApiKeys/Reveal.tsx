@@ -19,7 +19,7 @@ export default function Reveal({ createdKey, onDone }: RevealProps) {
         {localize('com_ui_api_key_created')}
       </h3>
       <div className="rounded-lg border border-yellow-500/50 bg-yellow-50 p-3 dark:bg-yellow-900/20">
-        <p className="text-sm text-yellow-800 dark:text-yellow-200">
+        <p id="api-key-warning" className="text-sm text-yellow-800 dark:text-yellow-200">
           {localize('com_ui_api_key_warning')}
         </p>
       </div>
@@ -33,7 +33,7 @@ export default function Reveal({ createdKey, onDone }: RevealProps) {
           onCopy={() =>
             showToast({ message: localize('com_ui_api_key_copied'), status: 'success' })
           }
-          aria-label={localize('com_ui_your_api_key')}
+          aria-describedby="api-key-warning"
           className="font-mono text-sm"
         />
       </div>

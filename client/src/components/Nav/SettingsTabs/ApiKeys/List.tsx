@@ -12,7 +12,7 @@ type ListProps = {
 
 export default function List({ onCreate, highlightId, onHighlightEnd }: ListProps) {
   const localize = useLocalize();
-  const { data, isLoading, isError, refetch } = useGetAgentApiKeysQuery();
+  const { data, isLoading, isError, isFetching, refetch } = useGetAgentApiKeysQuery();
 
   if (isLoading) {
     return (
@@ -22,11 +22,11 @@ export default function List({ onCreate, highlightId, onHighlightEnd }: ListProp
     );
   }
 
-  if (isError) {
+  if (isError && data == null) {
     return (
       <div className="flex flex-col items-center gap-3 rounded-lg border border-border-light p-6 text-center">
         <p className="text-sm text-text-secondary">{localize('com_ui_api_keys_load_error')}</p>
-        <Button variant="outline" size="sm" onClick={() => refetch()}>
+        <Button variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching}>
           {localize('com_ui_retry')}
         </Button>
       </div>

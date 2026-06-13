@@ -29,6 +29,7 @@ describe('List', () => {
       data: { keys: [] },
       isLoading: false,
       isError: false,
+      isFetching: false,
       refetch: jest.fn(),
     });
   });
@@ -46,7 +47,13 @@ describe('List', () => {
 
   it('shows the error state and retries', () => {
     const refetch = jest.fn();
-    mockQuery.mockReturnValue({ data: undefined, isLoading: false, isError: true, refetch });
+    mockQuery.mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      isError: true,
+      isFetching: false,
+      refetch,
+    });
     const { getByText, getByRole } = renderList();
     expect(getByText('Failed to load API keys')).toBeInTheDocument();
     fireEvent.click(getByRole('button', { name: 'Retry' }));
@@ -71,11 +78,44 @@ describe('List', () => {
       },
       isLoading: false,
       isError: false,
+      isFetching: false,
       refetch: jest.fn(),
     });
     const { getByRole, getByText } = renderList();
-    expect(getByRole('list')).toBeInTheDocument();
+    expect(getByRole('list', { name: 'Agent API Keys' })).toBeInTheDocument();
     expect(getByText('Alpha')).toBeInTheDocument();
     expect(getByText('Beta')).toBeInTheDocument();
+  });
+
+  it('marks the highlighted key row', () => {
+    mockQuery.mockReturnValue({
+      data: {
+        keys: [
+          { id: '1', name: 'Alpha', keyPrefix: 'lc-aaa', createdAt: '2026-01-01T00:00:00Z' },
+          { id: '2', name: 'Beta', keyPrefix: 'lc-bbb', createdAt: '2026-02-01T00:00:00Z' },
+        ],
+      },
+      isLoading: false,
+      isError: false,
+      isFetching: false,
+      refetch: jest.fn(),
+    });
+    const { getByText } = renderList({ highlightId: '2' });
+    expect(getByText('Beta').closest('li')).toHaveFocus();
+  });
+
+  it('keeps showing cached keys when a background refetch fails', () => {
+    mockQuery.mockReturnValue({
+      data: {
+        keys: [{ id: '1', name: 'Alpha', keyPrefix: 'lc-aaa', createdAt: '2026-01-01T00:00:00Z' }],
+      },
+      isLoading: false,
+      isError: true,
+      isFetching: false,
+      refetch: jest.fn(),
+    });
+    const { getByText, queryByText } = renderList();
+    expect(getByText('Alpha')).toBeInTheDocument();
+    expect(queryByText('Failed to load API keys')).not.toBeInTheDocument();
   });
 });

@@ -39,5 +39,6 @@ describe('Usage', () => {
     fireEvent.click(getByRole('button', { name: 'How to use' }));
     fireEvent.click(getByRole('button', { name: 'Copy' }));
     await waitFor(() => expect(navigator.clipboard.writeText).toHaveBeenCalled());
+    expect(getByRole('button', { name: 'Copy' })).toBeEnabled();
   });
 });
