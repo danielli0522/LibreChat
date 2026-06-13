@@ -1,6 +1,7 @@
 import React from 'react';
 import '@testing-library/jest-dom/extend-expect';
 import { useDeleteAgentApiKeyMutation } from 'librechat-data-provider/react-query';
+import type { TAgentApiKeyListItem } from 'librechat-data-provider';
 import { render, fireEvent, waitFor } from 'test/layout-test-utils';
 import Item from '../Item';
 
@@ -11,7 +12,7 @@ jest.mock('librechat-data-provider/react-query', () => ({
 
 const mockDelete = useDeleteAgentApiKeyMutation as jest.Mock;
 
-const baseKey = {
+const baseKey: TAgentApiKeyListItem = {
   id: 'key-1',
   name: 'CI Pipeline',
   keyPrefix: 'lc-abc123',
