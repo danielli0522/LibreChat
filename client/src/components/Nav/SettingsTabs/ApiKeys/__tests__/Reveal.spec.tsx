@@ -13,9 +13,16 @@ const createdKey = {
 
 describe('Reveal', () => {
   it('shows the one-time warning and the key value', () => {
-    const { getByText } = render(<Reveal createdKey={createdKey} onDone={jest.fn()} />);
+    const { getByText, getByDisplayValue } = render(
+      <Reveal createdKey={createdKey} onDone={jest.fn()} />,
+    );
     expect(getByText(/You won't be able to see it again/)).toBeInTheDocument();
-    expect(getByText('lc-secret-full-key')).toBeInTheDocument();
+    expect(getByDisplayValue('lc-secret-full-key')).toBeInTheDocument();
+  });
+
+  it('hides the key by default behind a password field', () => {
+    const { getByDisplayValue } = render(<Reveal createdKey={createdKey} onDone={jest.fn()} />);
+    expect(getByDisplayValue('lc-secret-full-key')).toHaveAttribute('type', 'password');
   });
 
   it('calls onDone', () => {
@@ -25,14 +32,14 @@ describe('Reveal', () => {
     expect(onDone).toHaveBeenCalled();
   });
 
-  it('focuses the copy button on mount', () => {
+  it('renders the standardized copy control inside the input', () => {
     const { getByRole } = render(<Reveal createdKey={createdKey} onDone={jest.fn()} />);
-    expect(getByRole('button', { name: 'Copy' })).toHaveFocus();
+    expect(getByRole('button', { name: 'Copy' })).toBeInTheDocument();
   });
 
-  it('marks the key as copied after clicking copy', () => {
-    const { getByRole } = render(<Reveal createdKey={createdKey} onDone={jest.fn()} />);
+  it('shows copied feedback after clicking copy', async () => {
+    const { getByRole, findByRole } = render(<Reveal createdKey={createdKey} onDone={jest.fn()} />);
     fireEvent.click(getByRole('button', { name: 'Copy' }));
-    expect(getByRole('button', { name: /Copied/ })).toBeInTheDocument();
+    expect(await findByRole('button', { name: /Copied/ })).toBeInTheDocument();
   });
 });

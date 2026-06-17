@@ -28,17 +28,14 @@ describe('CreateKeyDialog', () => {
   });
 
   it('renders nothing when closed', () => {
-    const { queryByRole } = render(
-      <CreateKeyDialog open={false} onOpenChange={jest.fn()} onCreated={jest.fn()} />,
-    );
+    const { queryByRole } = render(<CreateKeyDialog open={false} onOpenChange={jest.fn()} />);
     expect(queryByRole('heading', { name: 'Create API Key' })).not.toBeInTheDocument();
   });
 
-  it('creates a key, reveals it, and reports the id on close', async () => {
+  it('creates a key, reveals it, and closes on done', async () => {
     const onOpenChange = jest.fn();
-    const onCreated = jest.fn();
-    const { getByRole, getByLabelText, getByText } = render(
-      <CreateKeyDialog open onOpenChange={onOpenChange} onCreated={onCreated} />,
+    const { getByRole, getByLabelText, getByDisplayValue } = render(
+      <CreateKeyDialog open onOpenChange={onOpenChange} />,
     );
 
     expect(getByRole('heading', { name: 'Create API Key' })).toBeInTheDocument();
@@ -49,21 +46,16 @@ describe('CreateKeyDialog', () => {
     await waitFor(() =>
       expect(getByRole('heading', { name: 'API key created successfully' })).toBeInTheDocument(),
     );
-    expect(getByText('lc-secret-full-key')).toBeInTheDocument();
+    expect(getByDisplayValue('lc-secret-full-key')).toBeInTheDocument();
 
     fireEvent.click(getByRole('button', { name: 'Done' }));
-    expect(onCreated).toHaveBeenCalledWith('new-1');
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 
   it('cancels without creating', () => {
     const onOpenChange = jest.fn();
-    const onCreated = jest.fn();
-    const { getByRole } = render(
-      <CreateKeyDialog open onOpenChange={onOpenChange} onCreated={onCreated} />,
-    );
+    const { getByRole } = render(<CreateKeyDialog open onOpenChange={onOpenChange} />);
     fireEvent.click(getByRole('button', { name: 'Cancel' }));
     expect(onOpenChange).toHaveBeenCalledWith(false);
-    expect(onCreated).not.toHaveBeenCalled();
   });
 });

@@ -1,8 +1,16 @@
 import React from 'react';
 import '@testing-library/jest-dom/extend-expect';
+import { useDeleteAgentApiKeyMutation } from 'librechat-data-provider/react-query';
 import type { TAgentApiKeyListItem } from 'librechat-data-provider';
 import { render, fireEvent } from 'test/layout-test-utils';
 import Item from '../Item';
+
+jest.mock('librechat-data-provider/react-query', () => ({
+  ...jest.requireActual('librechat-data-provider/react-query'),
+  useDeleteAgentApiKeyMutation: jest.fn(),
+}));
+
+const mockDelete = useDeleteAgentApiKeyMutation as jest.Mock;
 
 const baseKey: TAgentApiKeyListItem = {
   id: 'key-1',
@@ -14,17 +22,20 @@ const baseKey: TAgentApiKeyListItem = {
 function renderItem(apiKey = baseKey) {
   return render(
     <ul>
-      <Item apiKey={apiKey} highlighted={false} onHighlightEnd={jest.fn()} />
+      <Item apiKey={apiKey} />
     </ul>,
   );
 }
+
+beforeEach(() => {
+  mockDelete.mockReturnValue({ mutate: jest.fn(), isLoading: false });
+});
 
 describe('Item', () => {
   it('renders the name, prefix, and readable metadata', () => {
     const { getByText } = renderItem();
     expect(getByText('CI Pipeline')).toBeInTheDocument();
     expect(getByText(/lc-abc123/)).toBeInTheDocument();
-    expect(getByText(/Created/)).toBeInTheDocument();
     expect(getByText(/Never used/)).toBeInTheDocument();
     expect(getByText(/No expiration/)).toBeInTheDocument();
   });
@@ -46,21 +57,12 @@ describe('Item', () => {
     expect(getByText('Expired')).toBeInTheDocument();
   });
 
-  it('exposes a labelled delete trigger', () => {
-    const { getByRole } = renderItem();
-    expect(getByRole('button', { name: 'Delete API key CI Pipeline' })).toBeInTheDocument();
-  });
+  it('exposes a labelled delete button that opens the delete dialog', async () => {
+    const { getByRole, findByText } = renderItem();
+    const deleteButton = getByRole('button', { name: 'Delete API key CI Pipeline' });
+    expect(deleteButton).toBeInTheDocument();
 
-  it('focuses the highlighted row and ends the highlight after one animation cycle', () => {
-    const onHighlightEnd = jest.fn();
-    const { getByText } = render(
-      <ul>
-        <Item apiKey={baseKey} highlighted onHighlightEnd={onHighlightEnd} />
-      </ul>,
-    );
-    const row = getByText('CI Pipeline').closest('li') as HTMLLIElement;
-    expect(row).toHaveFocus();
-    fireEvent.animationIteration(row);
-    expect(onHighlightEnd).toHaveBeenCalled();
+    fireEvent.click(deleteButton);
+    expect(await findByText(/This action cannot be undone/)).toBeInTheDocument();
   });
 });

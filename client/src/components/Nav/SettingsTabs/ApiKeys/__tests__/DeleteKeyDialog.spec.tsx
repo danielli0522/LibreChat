@@ -19,19 +19,38 @@ describe('DeleteKeyDialog', () => {
     mockDelete.mockReturnValue({ mutate, isLoading: false });
   });
 
-  it('does not delete until the confirm dialog is opened and confirmed', () => {
-    render(<DeleteKeyDialog id="key-1" name="CI Pipeline" />);
+  it('renders nothing actionable while closed', () => {
+    const { queryByText } = render(
+      <DeleteKeyDialog
+        id="key-1"
+        name="CI Pipeline"
+        keyPrefix="lc-abc123"
+        open={false}
+        onOpenChange={jest.fn()}
+      />,
+    );
+    expect(queryByText(/This action cannot be undone/)).not.toBeInTheDocument();
     expect(mutate).not.toHaveBeenCalled();
   });
 
-  it('opens a confirm dialog and deletes on confirm', async () => {
+  it('shows the key details and deletes on confirm', async () => {
     mutate.mockImplementation((id, opts) => opts?.onSuccess?.());
-    const { getByRole, getByText } = render(<DeleteKeyDialog id="key-1" name="CI Pipeline" />);
+    const onOpenChange = jest.fn();
+    const { getByRole, getByText } = render(
+      <DeleteKeyDialog
+        id="key-1"
+        name="CI Pipeline"
+        keyPrefix="lc-abc123"
+        open
+        onOpenChange={onOpenChange}
+      />,
+    );
 
-    fireEvent.click(getByRole('button', { name: 'Delete API key CI Pipeline' }));
     expect(getByText(/This action cannot be undone/)).toBeInTheDocument();
+    expect(getByText(/lc-abc123/)).toBeInTheDocument();
 
     fireEvent.click(getByRole('button', { name: 'Delete' }));
     await waitFor(() => expect(mutate).toHaveBeenCalledWith('key-1', expect.any(Object)));
+    expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 });

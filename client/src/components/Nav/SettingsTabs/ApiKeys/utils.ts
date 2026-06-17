@@ -1,3 +1,5 @@
+import { formatDistanceToNow } from 'date-fns';
+
 import type { TranslationKeys } from '~/hooks';
 
 export const EXPIRY_NEVER = 'never';
@@ -8,7 +10,7 @@ export const EXPIRY_OPTIONS: { value: string; labelKey: TranslationKeys }[] = [
   { value: '30', labelKey: 'com_ui_api_key_expire_30d' },
   { value: '90', labelKey: 'com_ui_api_key_expire_90d' },
   { value: '365', labelKey: 'com_ui_api_key_expire_1y' },
-  { value: EXPIRY_NEVER, labelKey: 'com_ui_api_key_no_expiration' },
+  { value: EXPIRY_NEVER, labelKey: 'com_ui_api_key_expire_never' },
 ];
 
 const MS_PER_DAY = 86400000;
@@ -35,6 +37,14 @@ export function formatDate(dateStr: string): string {
     month: 'short',
     day: 'numeric',
   });
+}
+
+export function formatRelativeTime(dateStr: string): string {
+  const date = new Date(dateStr);
+  if (isNaN(date.getTime())) {
+    return '';
+  }
+  return formatDistanceToNow(date, { addSuffix: true });
 }
 
 export type ExpiryStatus = { state: 'expired' } | { state: 'expiring'; days: number } | null;

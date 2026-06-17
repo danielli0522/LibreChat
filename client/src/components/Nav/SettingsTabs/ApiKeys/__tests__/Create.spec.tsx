@@ -27,14 +27,18 @@ describe('Create', () => {
     mockCreate.mockReturnValue({ mutateAsync, isLoading: false });
   });
 
-  it('shows inline validation and does not submit without a name', () => {
+  it('keeps Create disabled until a non-empty name is entered', () => {
     const { getByRole, getByLabelText } = render(
       <Create onCreated={jest.fn()} onCancel={jest.fn()} />,
     );
-    fireEvent.click(getByRole('button', { name: 'Create' }));
+    expect(getByRole('button', { name: 'Create' })).toBeDisabled();
+
+    fireEvent.change(getByLabelText('Key Name'), { target: { value: '   ' } });
+    expect(getByRole('button', { name: 'Create' })).toBeDisabled();
+
+    fireEvent.change(getByLabelText('Key Name'), { target: { value: 'CI key' } });
+    expect(getByRole('button', { name: 'Create' })).toBeEnabled();
     expect(mutateAsync).not.toHaveBeenCalled();
-    expect(getByRole('alert')).toHaveTextContent('API key name is required');
-    expect(getByLabelText('Key Name')).toHaveFocus();
   });
 
   it('submits the trimmed name with the default 30-day expiration', async () => {

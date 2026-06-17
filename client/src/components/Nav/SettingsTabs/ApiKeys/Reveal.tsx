@@ -1,5 +1,6 @@
-import { useState, useCallback } from 'react';
-import { Button } from '@librechat/client';
+import { useState } from 'react';
+import { TriangleAlert } from 'lucide-react';
+import { Button, Label, SecretInput } from '@librechat/client';
 import type { TAgentApiKeyCreateResponse } from 'librechat-data-provider';
 import CopyButton from '~/components/Messages/Content/CopyButton';
 import { useLocalize, useCopyToClipboard } from '~/hooks';
@@ -13,30 +14,30 @@ export default function Reveal({ createdKey, onDone }: RevealProps) {
   const localize = useLocalize();
   const [isCopied, setIsCopied] = useState(false);
   const copyToClipboard = useCopyToClipboard({ text: createdKey.key });
-  const focusOnMount = useCallback((node: HTMLButtonElement | null) => node?.focus(), []);
 
   return (
-    <div className="space-y-4">
-      <div className="rounded-lg border border-amber-500/40 bg-amber-50 p-3 dark:bg-amber-900/15">
-        <p className="text-sm text-amber-800 dark:text-amber-200">
+    <div className="min-w-0 space-y-4">
+      <div className="flex gap-2.5 rounded-lg border border-amber-500/20 bg-amber-500/10 p-3">
+        <TriangleAlert
+          className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-500"
+          aria-hidden="true"
+        />
+        <p className="text-sm text-amber-700 dark:text-amber-300">
           {localize('com_ui_api_key_warning')}
         </p>
       </div>
       <div className="space-y-2">
-        <span className="text-sm font-medium text-text-primary">
-          {localize('com_ui_your_api_key')}
-        </span>
-        <div className="flex items-center gap-2 rounded-lg border border-border-medium bg-surface-secondary py-2 pl-3 pr-2">
-          <code className="flex-1 overflow-x-auto whitespace-nowrap font-mono text-sm text-text-primary">
-            {createdKey.key}
-          </code>
-          <CopyButton
-            ref={focusOnMount}
-            isCopied={isCopied}
-            onClick={() => copyToClipboard(setIsCopied)}
-            iconOnly
-          />
-        </div>
+        <Label htmlFor="reveal-api-key">{localize('com_ui_your_api_key')}</Label>
+        <SecretInput
+          id="reveal-api-key"
+          readOnly
+          value={createdKey.key}
+          className="font-mono"
+          aria-label={localize('com_ui_your_api_key')}
+          copyButton={
+            <CopyButton iconOnly isCopied={isCopied} onClick={() => copyToClipboard(setIsCopied)} />
+          }
+        />
       </div>
       <div className="flex justify-end">
         <Button onClick={onDone}>{localize('com_ui_done')}</Button>

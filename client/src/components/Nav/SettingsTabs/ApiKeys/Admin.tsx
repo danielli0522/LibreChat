@@ -27,14 +27,9 @@ export default function Admin() {
   });
 
   const trigger = (
-    <Button
-      variant="ghost"
-      size="icon"
-      className="h-9 w-9 text-text-secondary"
-      aria-label={localize('com_ui_admin_settings')}
-      title={localize('com_ui_admin_settings')}
-    >
-      <ShieldEllipsis className="h-5 w-5" aria-hidden="true" />
+    <Button variant="outline" size="sm" className="gap-1.5 text-text-secondary">
+      <ShieldEllipsis className="h-4 w-4" aria-hidden="true" />
+      {localize('com_ui_admin_panel')}
     </Button>
   );
 

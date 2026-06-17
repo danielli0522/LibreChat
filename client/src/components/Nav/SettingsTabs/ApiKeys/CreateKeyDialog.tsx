@@ -8,25 +8,27 @@ import Reveal from './Reveal';
 type CreateKeyDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onCreated: (id: string) => void;
 };
 
-export default function CreateKeyDialog({ open, onOpenChange, onCreated }: CreateKeyDialogProps) {
+export default function CreateKeyDialog({ open, onOpenChange }: CreateKeyDialogProps) {
   const localize = useLocalize();
   const [createdKey, setCreatedKey] = useState<TAgentApiKeyCreateResponse | null>(null);
+  const [prevOpen, setPrevOpen] = useState(open);
 
-  const handleOpenChange = (next: boolean) => {
-    if (next) {
+  if (open !== prevOpen) {
+    setPrevOpen(open);
+    if (open) {
       setCreatedKey(null);
-    } else if (createdKey != null) {
-      onCreated(createdKey.id);
     }
-    onOpenChange(next);
-  };
+  }
 
   return (
-    <OGDialog open={open} onOpenChange={handleOpenChange}>
-      <OGDialogContent className="w-11/12 max-w-md" aria-describedby={undefined}>
+    <OGDialog open={open} onOpenChange={onOpenChange}>
+      <OGDialogContent
+        showCloseButton={false}
+        className="w-11/12 max-w-lg"
+        aria-describedby={undefined}
+      >
         <OGDialogHeader>
           <OGDialogTitle>
             {createdKey != null
@@ -35,9 +37,9 @@ export default function CreateKeyDialog({ open, onOpenChange, onCreated }: Creat
           </OGDialogTitle>
         </OGDialogHeader>
         {createdKey != null ? (
-          <Reveal createdKey={createdKey} onDone={() => handleOpenChange(false)} />
+          <Reveal createdKey={createdKey} onDone={() => onOpenChange(false)} />
         ) : (
-          <Create onCreated={setCreatedKey} onCancel={() => handleOpenChange(false)} />
+          <Create onCreated={setCreatedKey} onCancel={() => onOpenChange(false)} />
         )}
       </OGDialogContent>
     </OGDialog>

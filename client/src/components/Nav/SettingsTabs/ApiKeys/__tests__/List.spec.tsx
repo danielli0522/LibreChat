@@ -17,9 +17,7 @@ const mockQuery = useGetAgentApiKeysQuery as jest.Mock;
 const mockDelete = useDeleteAgentApiKeyMutation as jest.Mock;
 
 function renderList(props: Partial<React.ComponentProps<typeof List>> = {}) {
-  return render(
-    <List onCreate={jest.fn()} highlightId={null} onHighlightEnd={jest.fn()} {...props} />,
-  );
+  return render(<List onCreate={jest.fn()} {...props} />);
 }
 
 describe('List', () => {
@@ -85,23 +83,6 @@ describe('List', () => {
     expect(getByRole('list', { name: 'Agent API Keys' })).toBeInTheDocument();
     expect(getByText('Alpha')).toBeInTheDocument();
     expect(getByText('Beta')).toBeInTheDocument();
-  });
-
-  it('marks the highlighted key row', () => {
-    mockQuery.mockReturnValue({
-      data: {
-        keys: [
-          { id: '1', name: 'Alpha', keyPrefix: 'lc-aaa', createdAt: '2026-01-01T00:00:00Z' },
-          { id: '2', name: 'Beta', keyPrefix: 'lc-bbb', createdAt: '2026-02-01T00:00:00Z' },
-        ],
-      },
-      isLoading: false,
-      isError: false,
-      isFetching: false,
-      refetch: jest.fn(),
-    });
-    const { getByText } = renderList({ highlightId: '2' });
-    expect(getByText('Beta').closest('li')).toHaveFocus();
   });
 
   it('keeps showing cached keys when a background refetch fails', () => {

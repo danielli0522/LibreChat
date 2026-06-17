@@ -27,6 +27,12 @@ const createdKey = {
   createdAt: '2026-06-13T00:00:00Z',
 };
 
+function openManageDialog() {
+  const utils = render(<ApiKeys />);
+  fireEvent.click(utils.getByRole('button', { name: 'Agent API Keys' }));
+  return utils;
+}
+
 describe('ApiKeys', () => {
   beforeEach(() => {
     mockQuery.mockReturnValue({
@@ -43,27 +49,27 @@ describe('ApiKeys', () => {
     mockDelete.mockReturnValue({ mutateAsync: jest.fn(), isLoading: false });
   });
 
-  it('renders the empty state without opening a dialog', () => {
-    const { getByText, queryByRole } = render(<ApiKeys />);
-    expect(getByText('Connect your agents to external apps')).toBeInTheDocument();
-    expect(queryByRole('heading', { name: 'Create API Key' })).not.toBeInTheDocument();
+  it('renders a manage trigger without opening the dialog', () => {
+    const { getByText, getByRole, queryByRole } = render(<ApiKeys />);
+    expect(getByText('Manage')).toBeInTheDocument();
+    expect(getByRole('button', { name: 'Agent API Keys' })).toBeInTheDocument();
+    expect(queryByRole('heading', { name: 'Agent API Keys' })).not.toBeInTheDocument();
   });
 
-  it('opens the create dialog from the header button', () => {
-    const { getAllByRole, getByRole } = render(<ApiKeys />);
+  it('opens the management dialog with the empty state', () => {
+    const { getByText } = openManageDialog();
+    expect(getByText('Connect your agents to external apps')).toBeInTheDocument();
+  });
+
+  it('opens the create dialog from within the management dialog', () => {
+    const { getAllByRole, getByRole } = openManageDialog();
     fireEvent.click(getAllByRole('button', { name: 'Create API Key' })[0]);
     expect(getByRole('heading', { name: 'Create API Key' })).toBeInTheDocument();
   });
 
-  it('opens the create dialog from the empty-state CTA', () => {
-    const { getAllByRole, getByRole } = render(<ApiKeys />);
-    const buttons = getAllByRole('button', { name: 'Create API Key' });
-    fireEvent.click(buttons[buttons.length - 1]);
-    expect(getByRole('heading', { name: 'Create API Key' })).toBeInTheDocument();
-  });
-
   it('walks through create -> reveal -> close', async () => {
-    const { getAllByRole, getByRole, getByLabelText, getByText, queryByRole } = render(<ApiKeys />);
+    const { getAllByRole, getByRole, getByLabelText, getByDisplayValue, queryByRole } =
+      openManageDialog();
     fireEvent.click(getAllByRole('button', { name: 'Create API Key' })[0]);
 
     fireEvent.change(getByLabelText('Key Name'), { target: { value: 'CI key' } });
@@ -72,7 +78,7 @@ describe('ApiKeys', () => {
     await waitFor(() =>
       expect(getByRole('heading', { name: 'API key created successfully' })).toBeInTheDocument(),
     );
-    expect(getByText('lc-secret-full-key')).toBeInTheDocument();
+    expect(getByDisplayValue('lc-secret-full-key')).toBeInTheDocument();
 
     fireEvent.click(getByRole('button', { name: 'Done' }));
     await waitFor(() =>
@@ -82,10 +88,10 @@ describe('ApiKeys', () => {
     );
   });
 
-  it('closes the dialog on cancel without creating a key', () => {
+  it('closes the create dialog on cancel without creating a key', () => {
     const mutateAsync = jest.fn();
     mockCreate.mockReturnValue({ mutateAsync, isLoading: false });
-    const { getAllByRole, getByRole } = render(<ApiKeys />);
+    const { getAllByRole, getByRole } = openManageDialog();
     fireEvent.click(getAllByRole('button', { name: 'Create API Key' })[0]);
     fireEvent.click(getByRole('button', { name: 'Cancel' }));
     expect(mutateAsync).not.toHaveBeenCalled();

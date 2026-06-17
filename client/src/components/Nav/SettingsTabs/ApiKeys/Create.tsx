@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { useCreateAgentApiKeyMutation } from 'librechat-data-provider/react-query';
-import { Button, Dropdown, Input, Label, Spinner, useToastContext } from '@librechat/client';
+import { Button, Input, Label, Radio, Spinner, useToastContext } from '@librechat/client';
 import type { TAgentApiKeyCreateResponse } from 'librechat-data-provider';
 import type { FormEvent } from 'react';
 import { computeExpiresAt, formatDate, DEFAULT_EXPIRY, EXPIRY_OPTIONS } from './utils';
@@ -44,7 +44,7 @@ export default function Create({ onCreated, onCancel }: CreateProps) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form onSubmit={handleSubmit} className="space-y-5">
       <div className="space-y-2">
         <Label htmlFor="api-key-name">{localize('com_ui_api_key_name')}</Label>
         <Input
@@ -74,18 +74,15 @@ export default function Create({ onCreated, onCancel }: CreateProps) {
       </div>
       <div className="space-y-2">
         <Label id="api-key-expiry-label">{localize('com_ui_api_key_expiration')}</Label>
-        <Dropdown
+        <Radio
+          fullWidth
           value={expiry}
           onChange={setExpiry}
-          portal={false}
-          className="w-full max-w-full"
-          sizeClasses="w-full min-w-[16rem]"
           aria-labelledby="api-key-expiry-label"
           options={EXPIRY_OPTIONS.map(({ value, labelKey }) => ({
             value,
             label: localize(labelKey),
           }))}
-          testId="api-key-expiry"
         />
         <p className="text-xs text-text-secondary">
           {expiresAt == null
@@ -104,7 +101,8 @@ export default function Create({ onCreated, onCancel }: CreateProps) {
         </Button>
         <Button
           type="submit"
-          disabled={createMutation.isLoading}
+          variant="submit"
+          disabled={createMutation.isLoading || !name.trim()}
           aria-busy={createMutation.isLoading}
           aria-label={localize('com_ui_create')}
         >
