@@ -2385,10 +2385,6 @@ export enum SettingsTabValues {
    */
   DATA = 'data',
   /**
-   * Tab for Agent API Keys
-   */
-  API_KEYS = 'api_keys',
-  /**
    * Tab for Balance Settings
    */
   BALANCE = 'balance',
